@@ -1,0 +1,343 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Organization dashboard | EAM{% endblock %}
+
+{% block breadcrumbs %}
+    <ol class="breadcrumbs">
+        <li><a href="{% url 'admin:index' %}">Home</a></li>
+        <li aria-current="page">Organization overview</li>
+    </ol>
+{% endblock %}
+
+{% block content_title %}<h1>Organization overview</h1>{% endblock %}
+
+{% block content %}
+<div class="eam-dashboard">
+    <section class="eam-welcome" aria-labelledby="eam-dashboard-title">
+        <div>
+            <h2 id="eam-dashboard-title">Welcome back, {% firstof user.get_short_name user.get_username %}</h2>
+            <p>Administrative overview for your Enterprise Asset Management workspace.</p>
+        </div>
+        <span class="eam-date">{% now "l, j F Y" %}</span>
+    </section>
+
+    {% if eam_asset_dashboard %}
+        <section class="eam-alert" aria-label="Live asset data">
+            <strong>Dashboard values are calculated from registered records</strong>
+            No demo figures are used. Empty charts and lists indicate that no matching records have been entered yet.
+        </section>
+    {% else %}
+        <section class="eam-alert" aria-label="Asset data permissions">
+            <strong>Asset metrics are permission protected</strong>
+            Your account can access Django Admin, but does not have permission to view asset records.
+        </section>
+    {% endif %}
+
+    {% url 'admin:Assets_asset_changelist' as assets_url %}
+    <section aria-labelledby="eam-asset-kpis">
+        <div class="eam-section-title">
+            <h2 id="eam-asset-kpis">Asset overview</h2>
+            <span class="eam-count-tag">Live database data</span>
+        </div>
+        {% if eam_asset_dashboard %}
+            <div class="eam-grid">
+                {% include "admin/partials/kpi_card.html" with label="Registered assets" value=eam_asset_dashboard.total note="All registered records" icon="▣" tone="eam-blue" href=assets_url %}
+                {% include "admin/partials/kpi_card.html" with label="Available" value=eam_asset_dashboard.available note="Current lifecycle state" icon="✓" tone="eam-green" href=assets_url|add:"?status__exact=available" %}
+                {% include "admin/partials/kpi_card.html" with label="Allocated" value=eam_asset_dashboard.allocated note="Current lifecycle state" icon="⌖" tone="eam-teal" href=assets_url|add:"?status__exact=allocated" %}
+                {% include "admin/partials/kpi_card.html" with label="Under maintenance" value=eam_asset_dashboard.maintenance note="Current lifecycle state" icon="⚙" tone="eam-amber" href=assets_url|add:"?status__exact=maintenance" %}
+                {% include "admin/partials/kpi_card.html" with label="Disposed" value=eam_asset_dashboard.disposed note="Preserved in asset history" icon="↗" tone="eam-red" href=assets_url|add:"?status__exact=disposed" %}
+            </div>
+        {% else %}
+            <div class="eam-empty"><div><strong>Asset counts are unavailable</strong>Asset data is hidden unless your account has the asset view permission.</div></div>
+        {% endif %}
+    </section>
+
+    {% if eam_asset_dashboard %}
+        {% url 'admin:Assets_assetcategory_changelist' as category_list_url %}
+        {% url 'admin:Assets_department_changelist' as department_list_url %}
+        {% url 'admin:Assets_location_changelist' as location_list_url %}
+        {% url 'admin:Assets_verificationrecord_changelist' as verification_list_url %}
+        <section aria-label="Additional asset indicators">
+            <div class="eam-grid">
+                {% if eam_asset_dashboard.categories != None %}
+                    {% include "admin/partials/kpi_card.html" with label="Categories" value=eam_asset_dashboard.categories note="Configured categories" icon="▤" tone="eam-blue" href=category_list_url %}
+                {% else %}
+                    {% include "admin/partials/kpi_card.html" with label="Categories" value="—" note="Permission required" icon="▤" tone="eam-blue" %}
+                {% endif %}
+                {% if eam_asset_dashboard.departments != None %}
+                    {% include "admin/partials/kpi_card.html" with label="Departments" value=eam_asset_dashboard.departments note="Organization records" icon="⌂" tone="eam-teal" href=department_list_url %}
+                {% else %}
+                    {% include "admin/partials/kpi_card.html" with label="Departments" value="—" note="Permission required" icon="⌂" tone="eam-teal" %}
+                {% endif %}
+                {% if eam_asset_dashboard.locations != None %}
+                    {% include "admin/partials/kpi_card.html" with label="Locations" value=eam_asset_dashboard.locations note="Organization records" icon="⌖" tone="eam-green" href=location_list_url %}
+                {% else %}
+                    {% include "admin/partials/kpi_card.html" with label="Locations" value="—" note="Permission required" icon="⌖" tone="eam-green" %}
+                {% endif %}
+                {% if eam_asset_dashboard.pending_verification != None %}
+                    {% include "admin/partials/kpi_card.html" with label="Awaiting verification" value=eam_asset_dashboard.pending_verification note="Pending stocktake records" icon="✓" tone="eam-amber" href=verification_list_url|add:"?result__exact=pending" %}
+                {% else %}
+                    {% include "admin/partials/kpi_card.html" with label="Awaiting verification" value="—" note="Permission required" icon="✓" tone="eam-amber" %}
+                {% endif %}
+                {% include "admin/partials/kpi_card.html" with label="Warranty expiring" value=eam_asset_dashboard.expiring_warranties note="Next 30 days" icon="◷" tone="eam-red" href=assets_url|add:"?warranty=expiring" %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if eam_metrics %}
+        <section aria-labelledby="eam-admin-metrics">
+            <div class="eam-section-title">
+                <h2 id="eam-admin-metrics">Account administration</h2>
+                <p>Counts are calculated from the current user table.</p>
+            </div>
+            <div class="eam-grid">
+                {% include "admin/partials/kpi_card.html" with label="User accounts" value=eam_metrics.users_total note="All registered accounts" icon="♙" tone="eam-blue" %}
+                {% include "admin/partials/kpi_card.html" with label="Active accounts" value=eam_metrics.users_active note="Currently enabled" icon="✓" tone="eam-green" %}
+                {% include "admin/partials/kpi_card.html" with label="Password changes" value=eam_metrics.users_password_reset note="Accounts requiring a password update" icon="⌑" tone="eam-amber" %}
+            </div>
+        </section>
+
+        <section class="eam-charts" aria-label="User distribution charts">
+            <article class="eam-card">
+                <div class="eam-panel-title"><h3>Accounts by role</h3><span>Current user records</span></div>
+                {% if eam_metrics.users_by_role %}
+                    <div class="eam-bars">
+                        {% for row in eam_metrics.users_by_role %}
+                            <div class="eam-bar-row">
+                                <span class="eam-bar-label">{{ row.role }}</span>
+                                <span class="eam-bar-track"><span class="eam-bar-fill" style="width: {% widthratio row.count eam_metrics.users_total 100 %}%"></span></span>
+                                <span class="eam-bar-count">{{ row.count }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="eam-empty">No user records are available.</div>
+                {% endif %}
+            </article>
+            <article class="eam-card">
+                <div class="eam-panel-title"><h3>Accounts by department</h3><span>Top six departments</span></div>
+                {% if eam_metrics.users_by_department %}
+                    <div class="eam-bars">
+                        {% for row in eam_metrics.users_by_department %}
+                            <div class="eam-bar-row">
+                                <span class="eam-bar-label">{{ row.department|default:"Unassigned" }}</span>
+                                <span class="eam-bar-track"><span class="eam-bar-fill" style="width: {% widthratio row.total eam_metrics.users_total 100 %}%"></span></span>
+                                <span class="eam-bar-count">{{ row.total }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="eam-empty">No department records are available.</div>
+                {% endif %}
+            </article>
+        </section>
+    {% else %}
+        <section class="eam-card">
+            <div class="eam-empty"><div><strong>Account metrics are permission protected</strong>Your account does not have permission to view user records.</div></div>
+        </section>
+    {% endif %}
+
+    <section aria-labelledby="eam-asset-analysis">
+        <div class="eam-section-title">
+            <h2 id="eam-asset-analysis">Asset analysis</h2>
+            <p>Charts use current asset records and ORM aggregations.</p>
+        </div>
+        <div class="eam-charts">
+            {% if eam_asset_dashboard %}
+                {% for chart in eam_asset_dashboard.charts %}
+                    <article class="eam-card">
+                        <div class="eam-panel-title"><h3>{{ chart.title }}</h3><span>Live records</span></div>
+                        {% if chart.rows %}
+                            {% if forloop.counter0 < 2 %}
+                                <div class="eam-donut-wrap">
+                                    <svg class="eam-donut" viewBox="0 0 120 120" role="img" aria-label="{{ chart.title }} donut chart">
+                                        <circle class="eam-donut-track" cx="60" cy="60" r="42"></circle>
+                                        <g class="eam-donut-segments" data-chart-index="{{ forloop.counter0 }}"></g>
+                                        <text class="eam-donut-total" x="60" y="64" text-anchor="middle">{{ eam_asset_dashboard.total }}</text>
+                                    </svg>
+                                    <span class="visually-hidden">{{ chart.title }} distribution</span>
+                                </div>
+                            {% endif %}
+                            <div class="eam-bars">
+                                {% for row in chart.rows %}
+                                    <div class="eam-bar-row">
+                                        <span class="eam-bar-label">{{ row.label }}</span>
+                                        <span class="eam-bar-track"><span class="eam-bar-fill" style="width: {{ row.percent }}%"></span></span>
+                                        <span class="eam-bar-count">{{ row.value }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="eam-empty"><div><strong>No matching records</strong>Values appear after assets with this information are entered.</div></div>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+                <article class="eam-card">
+                    <div class="eam-panel-title"><h3>Asset valuation</h3><span>Recorded values only</span></div>
+                    {% if eam_asset_dashboard.can_view_financials %}
+                        {% if eam_asset_dashboard.acquisition_value or eam_asset_dashboard.current_book_value %}
+                            <div class="eam-bars">
+                                <div class="eam-bar-row"><span class="eam-bar-label">Acquisition value</span><strong>{{ eam_asset_dashboard.acquisition_value|default_if_none:"—"|floatformat:2 }}</strong><span></span></div>
+                                <div class="eam-bar-row"><span class="eam-bar-label">Current book value</span><strong>{{ eam_asset_dashboard.current_book_value|default_if_none:"—"|floatformat:2 }}</strong><span></span></div>
+                            </div>
+                            <p class="eam-kpi-note">Currency unit is not configured; amounts are shown as stored.</p>
+                        {% else %}
+                            <div class="eam-empty"><div><strong>No financial values recorded</strong>No financial totals are inferred.</div></div>
+                        {% endif %}
+                    {% else %}
+                        <div class="eam-empty"><div><strong>Financial values are restricted</strong>Your account cannot view asset financials.</div></div>
+                    {% endif %}
+                </article>
+                <article class="eam-card">
+                    <div class="eam-panel-title"><h3>Depreciation overview</h3><span>Recorded entries only</span></div>
+                    {% if not eam_asset_dashboard.can_view_financials %}
+                        <div class="eam-empty"><div><strong>Financial values are restricted</strong>Your account cannot view depreciation data.</div></div>
+                    {% elif eam_asset_dashboard.depreciation %}
+                        <div class="eam-bars">
+                            {% for row in eam_asset_dashboard.depreciation %}
+                                <div class="eam-bar-row"><span class="eam-bar-label">{{ row.month|date:"M Y" }}</span><strong>{{ row.total|floatformat:2 }}</strong><span></span></div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="eam-empty"><div><strong>No depreciation records</strong>Depreciation is not calculated or fabricated; record approved financial entries to populate this panel.</div></div>
+                    {% endif %}
+                </article>
+            {% else %}
+                <article class="eam-card"><div class="eam-panel-title"><h3>Asset charts</h3><span>Permission required</span></div><div class="eam-empty"><div><strong>Asset data is restricted</strong>Your account cannot view asset records.</div></div></article>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if eam_asset_dashboard %}
+        <section class="eam-lower-grid">
+            <article class="eam-card">
+                <div class="eam-panel-title"><h3>Maintenance and warranty</h3><span>Live records</span></div>
+                <div class="eam-actions">
+                    <a class="eam-action" href="{% url 'admin:Assets_asset_changelist' %}?warranty=expired">Expired warranties <span class="eam-count-tag">{{ eam_asset_dashboard.expired_warranties }}</span></a>
+                    <a class="eam-action" href="{% url 'admin:Assets_asset_changelist' %}?warranty=expiring">Expiring warranties <span class="eam-count-tag">{{ eam_asset_dashboard.expiring_warranties }}</span></a>
+                    {% if eam_asset_dashboard.can_manage_maintenance %}<a class="eam-action" href="{% url 'admin:Assets_maintenancerecord_changelist' %}?timing=overdue">Overdue maintenance <span class="eam-count-tag">{{ eam_asset_dashboard.overdue_maintenance_count }}</span></a>{% endif %}
+                    {% if eam_asset_dashboard.can_manage_maintenance %}<a class="eam-action" href="{% url 'admin:Assets_maintenancerecord_changelist' %}?timing=upcoming">Upcoming maintenance <span class="eam-count-tag">{{ eam_asset_dashboard.upcoming_maintenance_count }}</span></a>{% endif %}
+                </div>
+                {% if eam_asset_dashboard.maintenance_due %}
+                    <ul>
+                        {% for record in eam_asset_dashboard.maintenance_due %}
+                            <li><a href="{% url 'admin:Assets_maintenancerecord_change' record.pk %}">{{ record.asset.asset_tag }} · {{ record.summary }}</a> — {{ record.scheduled_for|date:"SHORT_DATETIME_FORMAT" }}</li>
+                        {% endfor %}
+                    </ul>
+                {% elif eam_asset_dashboard.can_manage_maintenance %}
+                    <div class="eam-empty">No upcoming maintenance records.</div>
+                {% else %}
+                    <p class="eam-kpi-note">Maintenance records are hidden by your permissions.</p>
+                {% endif %}
+            </article>
+            <article class="eam-card">
+                <div class="eam-panel-title"><h3>Procurement overview</h3><span>Live records</span></div>
+                {% if eam_asset_dashboard.procurement %}
+                    <div class="eam-actions">
+                        <a class="eam-action" href="{% url 'admin:Assets_procurementrequest_changelist' %}?status__exact=submitted">Pending requests <span class="eam-count-tag">{{ eam_asset_dashboard.procurement.pending_requests }}</span></a>
+                        <a class="eam-action" href="{% url 'admin:Assets_procurementrequest_changelist' %}?status__exact=approved">Approved <span class="eam-count-tag">{{ eam_asset_dashboard.procurement.approved_requests }}</span></a>
+                        {% if eam_asset_dashboard.procurement.active_orders != None %}<a class="eam-action" href="{% url 'admin:Assets_purchaseorder_changelist' %}">Active orders <span class="eam-count-tag">{{ eam_asset_dashboard.procurement.active_orders }}</span></a>{% endif %}
+                        {% if eam_asset_dashboard.procurement.delayed_orders != None %}<a class="eam-action" href="{% url 'admin:Assets_purchaseorder_changelist' %}?delivery=delayed">Delayed orders <span class="eam-count-tag">{{ eam_asset_dashboard.procurement.delayed_orders }}</span></a>{% endif %}
+                    </div>
+                    <h4>Recently acquired assets</h4>
+                    {% if eam_asset_dashboard.recent_assets %}
+                        <ul>
+                            {% for asset in eam_asset_dashboard.recent_assets %}
+                                <li><a href="{% url 'admin:Assets_asset_change' asset.pk %}">{{ asset.asset_tag }} · {{ asset.name }}</a> — {{ asset.acquisition_date|date:"DATE_FORMAT" }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="eam-empty">No acquisition dates are recorded.</div>
+                    {% endif %}
+                {% else %}
+                    <div class="eam-empty"><div><strong>Procurement records are restricted or unavailable</strong>Only users with procurement view permissions can see these totals.</div></div>
+                {% endif %}
+            </article>
+        </section>
+    {% endif %}
+
+    <section class="eam-lower-grid">
+        <article class="eam-card">
+            <div class="eam-panel-title"><h3>Recent activity</h3><span>Persisted events only</span></div>
+            {% if eam_asset_dashboard.recent_activity %}
+                <ul>
+                    {% for event in eam_asset_dashboard.recent_activity %}
+                        <li>{{ event.actor|default:"System" }} · {{ event.summary }} · {{ event.occurred_at|date:"SHORT_DATETIME_FORMAT" }}</li>
+                    {% endfor %}
+                </ul>
+            {% elif eam_asset_dashboard and eam_asset_dashboard.recent_activity == None %}
+                <div class="eam-empty">Activity history is hidden by your permissions.</div>
+            {% else %}
+                <div class="eam-empty"><div><strong>No activity events recorded</strong>New asset operations are retained here when performed.</div></div>
+            {% endif %}
+        </article>
+        <article class="eam-card">
+            <div class="eam-panel-title"><h3>Quick actions</h3><span>Available now</span></div>
+            <div class="eam-actions">
+                {% if eam_asset_dashboard.can_add_asset %}
+                    <a class="eam-action eam-action-primary" href="{% url 'admin:Assets_asset_add' %}">＋ Register asset</a>
+                {% endif %}
+                {% if perms.Users.add_user %}
+                    <a class="eam-action eam-action-primary" href="{% url 'admin:Users_user_add' %}">＋ Add user</a>
+                {% endif %}
+                {% if perms.Users.view_user %}
+                    <a class="eam-action" href="{% url 'admin:Users_user_changelist' %}">⌕ Manage users</a>
+                {% endif %}
+                {% if eam_asset_dashboard.can_view_assets %}
+                    <a class="eam-action" href="{% url 'admin:Assets_asset_changelist' %}">⌕ Asset register</a>
+                {% endif %}
+                {% if eam_asset_dashboard.can_manage_maintenance %}
+                    <a class="eam-action" href="{% url 'admin:Assets_maintenancerecord_changelist' %}">Maintenance</a>
+                {% endif %}
+                {% if eam_asset_dashboard.can_create_procurement %}
+                    <a class="eam-action" href="{% url 'admin:Assets_procurementrequest_add' %}">＋ Procurement request</a>
+                {% endif %}
+                {% if eam_asset_dashboard.can_start_stocktake %}
+                    <a class="eam-action" href="{% url 'admin:Assets_stocktake_add' %}">＋ Start stocktake</a>
+                {% endif %}
+                {% if not eam_asset_dashboard.can_add_asset and not perms.Users.add_user and not perms.Users.view_user and not eam_asset_dashboard.can_view_assets %}
+                    <span class="eam-empty">No administrative actions are available for this account.</span>
+                {% endif %}
+            </div>
+        </article>
+    </section>
+</div>
+{% endblock %}
+
+{% block extrabody %}
+    {{ block.super }}
+    {% if eam_asset_dashboard %}
+        {{ eam_asset_dashboard.donut_charts|json_script:"eam-donut-data" }}
+        <script>
+            (() => {
+                const dataElement = document.getElementById("eam-donut-data");
+                if (!dataElement) return;
+                const charts = JSON.parse(dataElement.textContent);
+                const circumference = 2 * Math.PI * 42;
+                const palette = ["#2878c7", "#209a7b", "#d9972e", "#d75c62", "#397f83", "#8b6cc1", "#48a2ae", "#e17b43"];
+                document.querySelectorAll(".eam-donut-segments").forEach((group) => {
+                    const chart = charts[Number(group.dataset.chartIndex)];
+                    if (!chart || !chart.rows.length) return;
+                    const total = chart.rows.reduce((sum, row) => sum + row.value, 0);
+                    if (!total) return;
+                    let offset = 0;
+                    chart.rows.forEach((row, index) => {
+                        const length = circumference * row.value / total;
+                        const segment = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                        segment.setAttribute("cx", "60");
+                        segment.setAttribute("cy", "60");
+                        segment.setAttribute("r", "42");
+                        segment.setAttribute("class", "eam-donut-segment");
+                        segment.setAttribute("stroke", palette[index % palette.length]);
+                        segment.setAttribute("stroke-dasharray", `${length} ${circumference - length}`);
+                        segment.setAttribute("stroke-dashoffset", String(-offset));
+                        segment.setAttribute("aria-label", `${row.label}: ${row.value}`);
+                        group.appendChild(segment);
+                        offset += length;
+                    });
+                });
+            })();
+        </script>
+    {% endif %}
+{% endblock %}

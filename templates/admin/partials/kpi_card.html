@@ -1,0 +1,8 @@
+{% if href %}<a class="eam-card eam-kpi eam-kpi-link {{ tone }}" href="{{ href }}">{% else %}<article class="eam-card eam-kpi {{ tone }}">{% endif %}
+    <div class="eam-kpi-top">
+        <span>{{ label }}</span>
+        <span class="eam-kpi-icon" aria-hidden="true">{{ icon }}</span>
+    </div>
+    <div class="eam-kpi-value">{{ value }}</div>
+    <div class="eam-kpi-note">{{ note }}</div>
+{% if href %}</a>{% else %}</article>{% endif %}

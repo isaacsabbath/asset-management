@@ -1,0 +1,55 @@
+{% extends "admin/base_site.html" %}
+
+{% block title %}Asset operations | EAM{% endblock %}
+{% block breadcrumbs %}
+    <ol class="breadcrumbs">
+        <li><a href="{% url 'admin:index' %}">Home</a></li>
+        <li><a href="{% url 'admin:Assets_asset_changelist' %}">Assets</a></li>
+        <li aria-current="page">{{ asset.asset_tag }} operations</li>
+    </ol>
+{% endblock %}
+{% block content_title %}<h1>Manage asset · {{ asset.asset_tag }}</h1>{% endblock %}
+{% block content %}
+<div class="eam-dashboard">
+    <section class="eam-card">
+        <div class="eam-panel-title">
+            <h3>{{ asset.name }}</h3>
+            <span class="eam-count-tag">{{ asset.get_status_display }}</span>
+        </div>
+        <p>Choose an operation. Available operations are filtered by your Django permissions and every completed action is recorded in the asset movement and activity history.</p>
+        {% if form.fields.operation.choices %}
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                {% for field in form %}
+                    <div class="form-row">
+                        {{ field.errors }}
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+                <div class="submit-row">
+                    <input type="submit" value="Apply operation" class="default">
+                    <a class="button cancel-link" href="{% url 'admin:Assets_asset_changelist' %}">Cancel</a>
+                </div>
+            </form>
+        {% else %}
+            <div class="eam-empty"><div><strong>No operations are available</strong>Your account can view this asset but does not have a lifecycle operation permission.</div></div>
+            <p><a href="{% url 'admin:Assets_asset_changelist' %}">Return to the asset register</a></p>
+        {% endif %}
+    </section>
+    <section class="eam-card">
+        <div class="eam-panel-title"><h3>History</h3><span>Read-only records</span></div>
+        {% if asset.movements.all %}
+            <ul>
+                {% for movement in asset.movements.all|slice:":8" %}
+                    <li>{{ movement.get_movement_type_display }} · {{ movement.occurred_at|date:"SHORT_DATETIME_FORMAT" }} · {{ movement.performed_by|default:"System" }}</li>
+                {% empty %}<li>No movement history recorded.</li>{% endfor %}
+            </ul>
+        {% else %}
+            <div class="eam-empty">No movement history recorded.</div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

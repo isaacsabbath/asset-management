@@ -1,0 +1,77 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'Users/admin-dashboard.css' %}">
+{% endblock %}
+
+{% block bodyclass %}login{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div class="eam-login-page">
+    <section class="eam-login-visual" aria-hidden="true">
+        <div class="eam-login-brand">
+            <span class="eam-brand-mark">E</span>
+            <div><strong>EAM</strong><small>Enterprise Asset Management</small></div>
+        </div>
+        <div class="eam-login-visual-copy">
+            <span class="eam-login-kicker">ASSET WORKSPACE</span>
+            <h1>Manage assets with clarity.</h1>
+            <p>Register, allocate, maintain and verify your organization's assets from one secure workspace.</p>
+        </div>
+        <div class="eam-login-orbit eam-orbit-one"></div>
+        <div class="eam-login-orbit eam-orbit-two"></div>
+    </section>
+
+    <section class="eam-login-panel" aria-label="Sign in">
+        <div class="eam-login-card">
+            <div class="eam-login-heading">
+                <span class="eam-login-icon" aria-hidden="true">&#9642;</span>
+                <div>
+                    <p>Welcome back</p>
+                    <h2>Sign in to EAM</h2>
+                </div>
+            </div>
+
+            {% if form.errors and not form.non_field_errors %}
+                <p class="eam-login-error">{% translate "Please enter a correct email and password." %}</p>
+            {% endif %}
+            {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}
+                    <p class="eam-login-error">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" action="{{ app_path }}" id="login-form">
+                {% csrf_token %}
+                {% if form.username.errors %}<p class="eam-field-error">{{ form.username.errors|striptags }}</p>{% endif %}
+                <label class="eam-form-field" for="id_username">
+                    <span>Email address</span>
+                    {{ form.username }}
+                </label>
+
+                {% if form.password.errors %}<p class="eam-field-error">{{ form.password.errors|striptags }}</p>{% endif %}
+                <label class="eam-form-field" for="id_password">
+                    <span>Password</span>
+                    {{ form.password }}
+                </label>
+
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                <button class="eam-login-submit" type="submit">
+                    <span>{% translate "Sign in" %}</span>
+                    <span aria-hidden="true">&#8594;</span>
+                </button>
+            </form>
+
+            <p class="eam-login-help">Authorized personnel only. Contact your system administrator for account access.</p>
+        </div>
+    </section>
+</div>
+{% endblock %}
