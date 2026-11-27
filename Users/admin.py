@@ -9,7 +9,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.urls import reverse
 
-from .models import User
+from .models import ApprovalLimit, Role, User, UserRole
 from .smtp_service import send_temporary_password_email
 
 
@@ -121,3 +121,43 @@ class UserAdmin(admin.ModelAdmin):
                     "The account was disabled because its temporary password could not be emailed.",
                     level=messages.ERROR,
                 )
+
+
+@admin.register(Role)
+class RoleAdmin(admin.ModelAdmin):
+    list_display = ("name", "code", "is_system", "is_active")
+    list_filter = ("is_system", "is_active")
+    search_fields = ("name", "code")
+    filter_horizontal = ("permissions",)
+
+    def get_prepopulated_fields(self, request, obj=None):
+        # Only suggest a code for new roles; a role's code is stable afterwards.
+        return {} if obj else {"code": ("name",)}
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("code",) if obj and obj.is_system else ()
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and obj.is_system:
+            return False
+        return super().has_delete_permission(request, obj)
+
+
+@admin.register(UserRole)
+class UserRoleAdmin(admin.ModelAdmin):
+    list_display = ("user", "role", "department", "is_active", "valid_from", "valid_until")
+    list_filter = ("is_active", "role", "department")
+    search_fields = ("user__email", "user__username", "role__name")
+    autocomplete_fields = ("user", "role", "department", "assigned_by")
+    list_select_related = ("user", "role", "department")
+    readonly_fields = ("created_at", "updated_at")
+
+
+@admin.register(ApprovalLimit)
+class ApprovalLimitAdmin(admin.ModelAdmin):
+    list_display = ("role", "department", "currency", "maximum_amount", "is_active")
+    list_filter = ("is_active", "currency", "role")
+    search_fields = ("role__name", "department__name")
+    autocomplete_fields = ("role", "department")
+    list_select_related = ("role", "department")
+    readonly_fields = ("created_at", "updated_at")

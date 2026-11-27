@@ -1,0 +1,12 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    {{ eam_tab_counts|json_script:"eam-tab-counts" }}
+{% endblock %}
+
+{% block extrabody %}
+    {{ block.super }}
+    <script src="{% static 'eam/js/eam_tabs.js' %}"></script>
+{% endblock %}

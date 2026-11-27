@@ -18,6 +18,7 @@ from Assets.models import (
     PurchaseOrder,
     VerificationRecord,
 )
+from .admin_nav import build_nav
 from .models import User
 
 
@@ -28,62 +29,16 @@ class EAMAdminSite(admin.AdminSite):
 
     def each_context(self, request):
         context = super().each_context(request)
-        user = request.user
-        if request.user.has_perm("Assets.view_assetcategory"):
-            context["eam_sidebar_categories"] = list(
-                AssetCategory.objects.filter(is_active=True).only("id", "name").order_by("name")[:20]
-            )
-        else:
-            context["eam_sidebar_categories"] = []
 
-        allowed_app_labels = {"Users", "Assets"}
-        context["available_apps"] = [
-            app for app in context.get("available_apps", [])
-            if app.get("app_label") in allowed_app_labels
-        ]
+        # Show every app that has models registered in this site. Per-model and
+        # per-permission filtering happens in Users.admin_nav.build_nav.
+        context["eam_nav"] = build_nav(request, self)
 
-        sections = []
-
-        def add_section(title, links, icon="□"):
-            if links:
-                sections.append({"title": title, "links": links, "icon": icon})
-
-        if user.has_perm("Assets.view_asset"):
-            asset_links = [{"label": "All assets", "url": reverse("admin:Assets_asset_changelist")}]
-            if user.has_perm("Assets.add_asset"):
-                asset_links.insert(0, {"label": "Register asset", "url": reverse("admin:Assets_asset_add")})
-            asset_links.extend(
-                {"label": category.name, "url": f"{reverse('admin:Assets_asset_changelist')}?category__id__exact={category.pk}"}
-                for category in context["eam_sidebar_categories"]
-            )
-            add_section("Assets", asset_links, icon="📦")
-
-        operations_links = []
-        if user.has_perm("Assets.view_assetmovement"):
-            operations_links.append({"label": "Transfers and movement history", "url": reverse("admin:Assets_assetmovement_changelist")})
-        if user.has_perm("Assets.view_stocktake"):
-            operations_links.append({"label": "Stocktakes", "url": reverse("admin:Assets_stocktake_changelist")})
-        if user.has_perm("Assets.view_verificationrecord"):
-            operations_links.append({"label": "Asset verification", "url": reverse("admin:Assets_verificationrecord_changelist")})
-        add_section("Asset operations", operations_links, icon="⚙️")
-
-        maintenance_links = []
-        if user.has_perm("Assets.view_maintenancerecord"):
-            maintenance_links.append({"label": "Maintenance overview", "url": reverse("admin:Assets_maintenancerecord_changelist")})
-            maintenance_links.append({"label": "Overdue maintenance", "url": f"{reverse('admin:Assets_maintenancerecord_changelist')}?timing=overdue"})
-        add_section("Maintenance", maintenance_links, icon="🛠️")
-
-        organization_links = []
-        for permission, label, route in (
-            ("Assets.view_department", "Departments", "admin:Assets_department_changelist"),
-            ("Assets.view_location", "Locations", "admin:Assets_location_changelist"),
-            ("Users.view_user", "Employees and custodians", "admin:Users_user_changelist"),
-        ):
-            if user.has_perm(permission):
-                organization_links.append({"label": label, "url": reverse(route)})
-        add_section("Organization", organization_links, icon="🏢")
-
-        context["eam_nav_sections"] = sections
+        # Header search box posts to the asset register when the user may view it.
+        search_url = None
+        if request.user.has_perm("Assets.view_asset"):
+            search_url = reverse(f"{self.name}:Assets_asset_changelist")
+        context["eam_search_url"] = search_url
         return context
 
     def index(self, request, extra_context=None):

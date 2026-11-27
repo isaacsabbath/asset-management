@@ -51,7 +51,6 @@ INSTALLED_APPS = [
     'rest_framework',
     "rest_framework_simplejwt",
     'drf_spectacular',
-    'jazzmin',
 
     #EAM domain apps
     'Users',
@@ -74,26 +73,10 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'EAM.urls'
 
-# Jet Dashboard Configuration
-JET_SIDE_MENU_COMPACT = False  # Always show labels (compact mode hides them)
-JET_INDEX_DASHBOARD = 'Users.admin_config.index_dashboard'
-JET_APP_INDEX_DASHBOARD = 'Users.admin_config.app_index_dashboard'
-
-# Custom sidebar configuration - we'll override the template
-JET_SIDE_MENU_ITEMS = [
-    {'label': 'Assets', 'icon': 'fa-laptop', 'url': '/admin/assets/asset/', 'models': ['assets.asset']},
-    {'label': 'Categories', 'icon': 'fa-tags', 'url': '/admin/catalog/category/', 'models': ['catalog.category']},
-    {'label': 'Departments', 'icon': 'fa-sitemap', 'url': '/admin/organization/department/', 'models': ['organization.department']},
-    {'label': 'Locations', 'icon': 'fa-map-marker-alt', 'url': '/admin/organization/location/', 'models': ['organization.location']},
-    {'label': 'Suppliers', 'icon': 'fa-truck', 'url': '/admin/suppliers/supplier/', 'models': ['suppliers.supplier']},
-    {'label': 'Purchase Orders', 'icon': 'fa-file-invoice', 'url': '/admin/procurement/lpo/', 'models': ['procurement.lpo']},
-    {'label': 'Stock Items', 'icon': 'fa-boxes', 'url': '/admin/inventory/stockitem/', 'models': ['inventory.stockitem']},
-    {'label': 'Maintenance', 'icon': 'fa-wrench', 'url': '/admin/maintenance/maintenancerecord/', 'models': ['maintenance.maintenancerecord']},
-    {'label': 'Stocktakes', 'icon': 'fa-clipboard-check', 'url': '/admin/verification/verificationcampaign/', 'models': ['verification.verificationcampaign']},
-    {'label': 'Depreciation', 'icon': 'fa-chart-line', 'url': '/admin/finance/depreciationentry/', 'models': ['finance.depreciationentry']},
-    {'label': 'Users', 'icon': 'fa-users', 'url': '/admin/users/user/', 'models': ['users.user']},
-    {'label': 'Roles', 'icon': 'fa-shield-alt', 'url': '/admin/accounts/role/', 'models': ['accounts.role']},
-]
+# django-jet-reboot configuration.
+# The sidebar is rendered by templates/admin/base.html using the navigation
+# defined in Users/admin_nav.py, so Jet's own JET_SIDE_MENU_ITEMS is not used.
+JET_SIDE_MENU_COMPACT = False
 
 TEMPLATES = [
     {
@@ -105,7 +88,6 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'Users.admin_site.each_context',  # Custom context processor for counts
             ],
         },
     },

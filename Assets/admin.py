@@ -29,6 +29,7 @@ from .models import (
 	Supplier,
 	VerificationRecord,
 )
+from core.admin_tabs import TabbedChangeFormMixin
 from .forms import AssetOperationsForm
 from .services.assets import (
 	allocate_asset,
@@ -104,7 +105,7 @@ class AssetAttributeValueInline(admin.TabularInline):
 
 
 @admin.register(Asset)
-class AssetAdmin(admin.ModelAdmin):
+class AssetAdmin(TabbedChangeFormMixin, admin.ModelAdmin):
 	list_display = (
 		"asset_tag", "name", "category", "manufacturer", "model_number",
 		"location", "department", "custodian", "status", "condition", "warranty_expiry", "operations_link",
@@ -135,6 +136,15 @@ class AssetAdmin(admin.ModelAdmin):
 		"disposal_date", "disposal_value", "movement_history_display",
 		"maintenance_history_display", "verification_history_display", "activity_history_display",
 	)
+
+	def get_tab_counts(self, request, obj):
+		"""Badge numbers for the record tabs (shown on the asset change form)."""
+		return {
+			"Allocation and lifecycle": obj.movements.count(),
+			"Maintenance history": obj.maintenance_records.count(),
+			"Verification history": obj.verification_records.count(),
+			"Audit trail and notes": obj.activities.count(),
+		}
 
 	def get_fieldsets(self, request, obj=None):
 		fieldsets = super().get_fieldsets(request, obj)

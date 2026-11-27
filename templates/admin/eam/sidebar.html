@@ -1,0 +1,52 @@
+{% comment %}
+  GLPI-style sidebar. Data comes from Users.admin_nav.build_nav() via the
+  admin site's each_context() as `eam_nav`. Included by admin/base.html.
+{% endcomment %}
+<aside id="eam-sidebar" class="eam-sidebar" aria-label="Main navigation">
+    <div class="eam-sidebar-head">
+        <a href="{% url 'admin:index' %}" class="eam-logo" title="EAM">
+            <i class="fas fa-cubes eam-ico"></i><span class="eam-label">EAM</span>
+        </a>
+    </div>
+
+    <div class="eam-goto">
+        <i class="fas fa-search eam-ico" aria-hidden="true"></i>
+        <input type="search" id="eam-goto" class="eam-label" placeholder="Go to..." autocomplete="off" aria-label="Filter menu">
+    </div>
+
+    <nav class="eam-nav">
+        {% for item in eam_nav.top %}
+            <a href="{{ item.url }}" class="eam-link eam-top-link{% if item.active %} is-active{% endif %}" title="{{ item.label }}"{% if item.active %} aria-current="page"{% endif %}>
+                <i class="fas {{ item.icon }} eam-ico"></i><span class="eam-label">{{ item.label }}</span>
+            </a>
+        {% endfor %}
+
+        {% for group in eam_nav.groups %}
+            <div class="eam-group{% if group.open %} is-open{% endif %}" data-group="{{ group.key }}">
+                <button type="button" class="eam-group-toggle" aria-expanded="{% if group.open %}true{% else %}false{% endif %}" aria-controls="eam-sub-{{ group.key }}" title="{{ group.label }}">
+                    <i class="fas {{ group.icon }} eam-ico"></i>
+                    <span class="eam-label">{{ group.label }}</span>
+                    <i class="fas fa-chevron-down eam-chevron eam-label" aria-hidden="true"></i>
+                </button>
+                <ul class="eam-sub" id="eam-sub-{{ group.key }}">
+                    {% for item in group.items %}
+                        <li>
+                            <a href="{{ item.url }}" class="eam-link{% if item.active %} is-active{% endif %}" title="{{ item.label }}"{% if item.active %} aria-current="page"{% endif %}>
+                                <i class="fas {{ item.icon }} eam-ico"></i>
+                                <span class="eam-label">{{ item.label }}</span>
+                                {% if item.badge %}<span class="eam-badge eam-label">{{ item.badge }}</span>{% endif %}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endfor %}
+    </nav>
+
+    <div class="eam-sidebar-foot">
+        <button type="button" id="eam-collapse" class="eam-collapse-btn" aria-pressed="false" title="Collapse menu">
+            <i class="fas fa-angle-double-left eam-ico"></i><span class="eam-label">Collapse menu</span>
+        </button>
+    </div>
+</aside>
+<div class="eam-backdrop" id="eam-backdrop" hidden></div>

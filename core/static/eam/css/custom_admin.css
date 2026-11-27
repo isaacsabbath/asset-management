@@ -1,0 +1,257 @@
+/* ==========================================================================
+   EAM admin theme (GLPI-inspired) for django-jet-reboot.
+   Sections: 1 tokens · 2 sidebar · 3 collapsed sidebar · 4 header/top bar
+             5 breadcrumbs & content · 6 forms · 7 record tabs · 8 buttons
+             9 mobile
+   Loaded from templates/admin/base_site.html. Script: eam/js/custom_admin.js
+   ========================================================================== */
+
+/* 1 ── Tokens ------------------------------------------------------------ */
+:root {
+    --eam-navy: #26365f;
+    --eam-navy-deep: #1d2a4c;
+    --eam-navy-hover: #33467d;
+    --eam-accent: #f2b53d;
+    --eam-on-navy: #dbe3f4;
+    --eam-on-navy-muted: #9fb0d3;
+    --eam-bg: #f1f4f9;
+    --eam-card: #ffffff;
+    --eam-border: #dbe2ee;
+    --eam-text: #1f2a44;
+    --eam-text-muted: #6b7a99;
+    --eam-blue: #2f6fbf;
+    --eam-blue-soft: #e8f0fb;
+    --eam-header-h: 56px;
+    --eam-sidebar-w: 250px;
+    --eam-sidebar-w-collapsed: 64px;
+}
+
+body.eam-shell { background: var(--eam-bg); color: var(--eam-text); }
+
+/* 2 ── Sidebar ----------------------------------------------------------- */
+.eam-sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 1000;
+    display: flex; flex-direction: column;
+    width: var(--eam-sidebar-w);
+    background: var(--eam-navy); color: var(--eam-on-navy);
+    font-size: 13px; line-height: 1.3;
+    transition: width .2s ease, transform .2s ease;
+}
+.eam-sidebar a { text-decoration: none; }
+.eam-sidebar-head {
+    display: flex; align-items: center; flex: 0 0 var(--eam-header-h);
+    padding: 0 18px; background: var(--eam-navy-deep);
+}
+.eam-logo { display: flex; align-items: center; gap: 10px; color: #fff !important; font-size: 20px; font-weight: 800; letter-spacing: .08em; }
+.eam-logo .eam-ico { color: var(--eam-accent); font-size: 20px; }
+
+.eam-ico { flex: 0 0 20px; width: 20px; text-align: center; font-size: 14px; color: var(--eam-on-navy-muted); }
+
+.eam-goto { position: relative; margin: 12px 12px 6px; }
+.eam-goto .eam-ico { position: absolute; top: 50%; left: 8px; transform: translateY(-50%); pointer-events: none; }
+.eam-goto input {
+    box-sizing: border-box; width: 100%; height: 34px; padding: 0 10px 0 34px;
+    border: 1px solid rgba(255, 255, 255, .18); border-radius: 4px;
+    background: rgba(255, 255, 255, .08); color: #fff; font-size: 13px;
+}
+.eam-goto input::placeholder { color: var(--eam-on-navy-muted); }
+.eam-goto input:focus { outline: 2px solid var(--eam-accent); outline-offset: 1px; background: rgba(255, 255, 255, .14); }
+
+.eam-nav { flex: 1 1 auto; overflow-y: auto; padding: 6px 0 12px; }
+
+.eam-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px; border-left: 3px solid transparent;
+    color: var(--eam-on-navy) !important;
+}
+.eam-link:hover, .eam-link:focus-visible { background: var(--eam-navy-hover); color: #fff !important; }
+.eam-link.is-active { background: rgba(255, 255, 255, .1); border-left-color: var(--eam-accent); color: #fff !important; font-weight: 600; }
+.eam-link.is-active .eam-ico { color: var(--eam-accent); }
+.eam-top-link { margin-bottom: 4px; }
+
+.eam-group-toggle {
+    display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+    padding: 10px 16px; border: 0; border-left: 3px solid transparent; background: none;
+    color: #fff; font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.eam-group-toggle:hover, .eam-group-toggle:focus-visible { background: var(--eam-navy-hover); }
+.eam-group-toggle:focus-visible, .eam-link:focus-visible, .eam-collapse-btn:focus-visible { outline: 2px solid var(--eam-accent); outline-offset: -2px; }
+.eam-chevron { margin-left: auto; font-size: 10px; color: var(--eam-on-navy-muted); transition: transform .2s ease; }
+.eam-group.is-open > .eam-group-toggle { color: var(--eam-accent); }
+.eam-group.is-open > .eam-group-toggle .eam-ico { color: var(--eam-accent); }
+.eam-group.is-open > .eam-group-toggle .eam-chevron { transform: rotate(180deg); }
+
+.eam-sub { display: none; margin: 0; padding: 2px 0 6px; list-style: none; background: rgba(0, 0, 0, .14); }
+.eam-group.is-open > .eam-sub { display: block; }
+.eam-sub .eam-link { padding-left: 34px; }
+
+.eam-badge {
+    margin-left: auto; min-width: 18px; padding: 1px 7px; border-radius: 10px;
+    background: #dfe6f7; color: var(--eam-navy); font-size: 11px; font-weight: 700; text-align: center;
+}
+
+.eam-sidebar-foot { flex: 0 0 auto; border-top: 1px solid rgba(255, 255, 255, .12); }
+.eam-collapse-btn {
+    display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+    padding: 12px 16px; border: 0; background: none; color: var(--eam-on-navy-muted);
+    font: inherit; cursor: pointer;
+}
+.eam-collapse-btn:hover { color: #fff; background: var(--eam-navy-hover); }
+.eam-collapse-btn .eam-ico { transition: transform .2s ease; }
+
+.eam-backdrop { position: fixed; inset: 0; z-index: 999; background: rgba(15, 23, 42, .5); }
+.eam-backdrop[hidden] { display: none; }
+
+/* 3 ── Collapsed sidebar (desktop only) ---------------------------------- */
+@media (min-width: 901px) {
+    html.eam-collapsed .eam-sidebar { width: var(--eam-sidebar-w-collapsed); }
+    html.eam-collapsed body.menu-pinned #container { padding-left: var(--eam-sidebar-w-collapsed); }
+    html.eam-collapsed body.menu-pinned .changelist-footer.fixed,
+    html.eam-collapsed body.menu-pinned table.helper { left: calc(var(--eam-sidebar-w-collapsed) + 20px); }
+
+    html.eam-collapsed .eam-sidebar .eam-label,
+    html.eam-collapsed .eam-sidebar .eam-goto { display: none; }
+    html.eam-collapsed .eam-sidebar-head { justify-content: center; padding: 0; }
+    html.eam-collapsed .eam-link,
+    html.eam-collapsed .eam-group-toggle,
+    html.eam-collapsed .eam-collapse-btn { justify-content: center; padding-left: 0; padding-right: 0; border-left-color: transparent; }
+    html.eam-collapsed .eam-collapse-btn .eam-ico { transform: rotate(180deg); }
+
+    /* Sub-menus become hover/focus flyouts. The nav must not clip them. */
+    html.eam-collapsed .eam-nav { overflow: visible; }
+    html.eam-collapsed .eam-group { position: relative; }
+    html.eam-collapsed .eam-group.is-open > .eam-sub { display: none; }
+    html.eam-collapsed .eam-group:hover > .eam-sub,
+    html.eam-collapsed .eam-group:focus-within > .eam-sub {
+        display: block; position: absolute; top: 0; left: 100%; min-width: 220px;
+        padding: 6px 0; border-radius: 0 6px 6px 0; background: var(--eam-navy-deep);
+        box-shadow: 6px 6px 16px rgba(15, 23, 42, .35);
+    }
+    html.eam-collapsed .eam-group:hover > .eam-sub .eam-label,
+    html.eam-collapsed .eam-group:focus-within > .eam-sub .eam-label { display: inline; }
+    html.eam-collapsed .eam-group:hover > .eam-sub .eam-link,
+    html.eam-collapsed .eam-group:focus-within > .eam-sub .eam-link { justify-content: flex-start; padding: 8px 16px; }
+}
+
+/* 4 ── Header / top bar --------------------------------------------------- */
+body.eam-shell #header {
+    position: sticky; top: 0; z-index: 900;
+    display: flex; align-items: center; gap: 12px;
+    min-height: var(--eam-header-h); box-sizing: border-box; padding: 0 20px;
+    background: var(--eam-card); border-bottom: 1px solid var(--eam-border);
+}
+body.eam-shell table.helper { top: var(--eam-header-h); }
+
+.eam-menu-btn { display: none; border: 0; background: none; color: var(--eam-navy); font-size: 18px; cursor: pointer; }
+
+.eam-topbar { display: flex; align-items: center; gap: 18px; margin-left: auto; }
+
+.eam-search { display: flex; align-items: center; }
+.eam-search input {
+    box-sizing: border-box; width: 240px; max-width: 40vw; height: 34px; padding: 0 10px;
+    border: 1px solid var(--eam-border); border-right: 0; border-radius: 4px 0 0 4px;
+    background: #fff; color: var(--eam-text); font-size: 13px;
+}
+.eam-search input:focus { outline: 2px solid var(--eam-blue); outline-offset: -1px; }
+.eam-search button {
+    height: 34px; width: 36px; border: 1px solid var(--eam-border); border-radius: 0 4px 4px 0;
+    background: var(--eam-blue-soft); color: var(--eam-blue); cursor: pointer;
+}
+.eam-search button:hover { background: #d6e5f8; }
+
+.eam-user { position: relative; }
+.eam-user summary { display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; }
+.eam-user summary::-webkit-details-marker { display: none; }
+.eam-avatar {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%; background: var(--eam-blue-soft);
+    color: var(--eam-blue); font-weight: 700;
+}
+.eam-user-text { display: flex; flex-direction: column; line-height: 1.2; }
+.eam-user-text strong { font-size: 13px; color: var(--eam-text); }
+.eam-user-text small { font-size: 11px; color: var(--eam-text-muted); }
+.eam-user summary > i { font-size: 10px; color: var(--eam-text-muted); }
+.eam-user-pop {
+    position: absolute; top: calc(100% + 10px); right: 0; z-index: 950; min-width: 210px; padding: 6px 0;
+    background: var(--eam-card); border: 1px solid var(--eam-border); border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(31, 42, 68, .15);
+}
+.eam-user-pop a, .eam-user-pop button {
+    display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+    padding: 9px 16px; border: 0; background: none; color: var(--eam-text); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.eam-user-pop a:hover, .eam-user-pop button:hover { background: var(--eam-blue-soft); }
+.eam-user-pop i { width: 16px; color: var(--eam-text-muted); }
+
+/* 5 ── Breadcrumbs & content --------------------------------------------- */
+/* Jet hides these until its JS has run; make them reliable without it. */
+body.eam-shell .breadcrumbs {
+    visibility: visible !important; display: block; margin: 0; padding: 12px 24px 0 !important;
+    background: none; color: var(--eam-text-muted); font-size: 12px; font-weight: 600;
+    text-transform: none; white-space: normal;
+}
+body.eam-shell ol.breadcrumbs { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+body.eam-shell ol.breadcrumbs li + li::before { content: "/"; margin-right: 6px; color: var(--eam-border); }
+body.eam-shell .breadcrumbs a { color: var(--eam-blue); }
+
+body.eam-shell #content { padding: 16px 24px 80px; }
+body.eam-shell #content > h1 { margin: 6px 0 16px; font-size: 20px; font-weight: 700; color: var(--eam-text); }
+
+/* 6 ── Change forms -------------------------------------------------------
+   Two-column layout with right-aligned labels, as in the GLPI record page. */
+body.eam-shell fieldset.module {
+    margin: 0 0 16px; padding: 0; background: var(--eam-card);
+    border: 1px solid var(--eam-border); border-radius: 6px; overflow: hidden;
+}
+body.eam-shell fieldset.module > h2 {
+    margin: 0; padding: 10px 16px; background: var(--eam-blue-soft);
+    border-bottom: 1px solid var(--eam-border); color: var(--eam-blue);
+    font-size: 13px; font-weight: 700; text-transform: none;
+}
+body.eam-shell .inline-group { background: var(--eam-card); border: 1px solid var(--eam-border); border-radius: 6px; }
+
+/* 7 ── Record tabs (built by eam_tabs.js) -------------------------------- */
+.eam-tabs { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px; align-items: start; }
+.eam-tablist {
+    position: sticky; top: calc(var(--eam-header-h) + 12px); margin: 0; padding: 4px 0; list-style: none;
+    background: var(--eam-card); border: 1px solid var(--eam-border); border-radius: 6px;
+}
+.eam-tab {
+    display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 9px 14px;
+    border: 0; border-left: 3px solid transparent; background: none; color: var(--eam-text);
+    font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.eam-tab:hover { background: var(--eam-bg); }
+.eam-tab[aria-selected="true"] { background: var(--eam-blue-soft); border-left-color: var(--eam-blue); color: var(--eam-blue); font-weight: 700; }
+.eam-tab:focus-visible { outline: 2px solid var(--eam-blue); outline-offset: -2px; }
+.eam-tab-badge {
+    margin-left: auto; min-width: 18px; padding: 1px 7px; border-radius: 10px;
+    background: #d9e2f3; color: var(--eam-navy); font-size: 11px; font-weight: 700; text-align: center;
+}
+.eam-tab-badge.has-errors { background: #fde2e2; color: #b42318; }
+.eam-tabpanels > [hidden] { display: none !important; }
+
+/* 8 ── Buttons ------------------------------------------------------------ */
+body.eam-shell .submit-row input[type="submit"].default,
+body.eam-shell .submit-row .default {
+    background: var(--eam-accent); border-color: #d99c24; color: #2a2100; font-weight: 700;
+}
+body.eam-shell .submit-row input[type="submit"].default:hover { background: #f6c460; }
+
+/* 9 ── Mobile ------------------------------------------------------------- */
+@media (max-width: 900px) {
+    body.eam-shell.menu-pinned #container { padding-left: 0; }
+    .eam-sidebar { transform: translateX(-100%); box-shadow: none; }
+    body.eam-nav-open .eam-sidebar { transform: none; box-shadow: 8px 0 24px rgba(15, 23, 42, .35); }
+    .eam-menu-btn { display: inline-block; }
+    .eam-user-text, .eam-search { display: none; }
+    body.eam-shell #content { padding: 12px 12px 80px; }
+    .eam-tabs { grid-template-columns: minmax(0, 1fr); }
+    .eam-tablist { position: static; display: flex; overflow-x: auto; padding: 0; }
+    .eam-tab { width: auto; flex: 0 0 auto; border-left: 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .eam-tab[aria-selected="true"] { border-bottom-color: var(--eam-blue); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .eam-sidebar, .eam-chevron, .eam-collapse-btn .eam-ico { transition: none; }
+}

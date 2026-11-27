@@ -1,82 +1,48 @@
-{% extends "base_site.html" %}
-{% load static admin_counts %}
+{% extends "admin/base_site.html" %}
+{% load static %}
 
 {% block extrahead %}
     {{ block.super }}
-    <!-- Font Awesome 5 Free CDN -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBDbcg+Xy9O8LbDzPdUOHK4sQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <!-- Custom Admin CSS -->
-    <link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}">
+    {# Font Awesome Free 5.15.4 (solid icons), bundled locally so the admin works offline. Licence: eam/vendor/fontawesome/LICENSE.txt #}
+    <link rel="stylesheet" href="{% static 'eam/vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'eam/css/custom_admin.css' %}">
 {% endblock %}
 
-{% block branding %}
-    <div class="eam-branding">
-        <span class="eam-logo" aria-hidden="true">🏢</span>
-        <span class="eam-title"><strong>EAM</strong> <small>Asset Management</small></span>
-    </div>
-{% endblock %}
+{% block branding %}{% endblock %}
 
 {% block usertools %}
     {% if has_permission %}
-        <div class="eam-topbar">
-            <!-- Go to filter -->
-            <div class="eam-goto">
-                <input type="text" placeholder="Go to..." id="eam-goto-filter" class="eam-goto-input" />
-            </div>
-            
-            <!-- Quick actions -->
-            <div class="eam-actions">
-                <button type="button" class="eam-btn eam-btn-secondary" id="eam-collapse-menu" title="Collapse menu">
-                    <i class="fas fa-compress"></i>
-                </button>
-            </div>
-            
-            <!-- User block -->
-            <div class="eam-user">
-                <div class="eam-user-info">
-                    <span class="eam-avatar">{{ user.username|first|upper }}</span>
-                    <span class="eam-user-name">{{ user.get_short_name|default:user.username }}</span>
-                    <span class="eam-user-role">{% if user.is_superuser %}Super Admin{% else %}{{ user.get_role_display|default:'Staff' }}{% endif %}</span>
-                </div>
-                <div class="eam-user-dropdown">
-                    <a href="{% url 'admin:logout' %}" class="eam-logout">Log out</a>
-                </div>
-            </div>
-        </div>
-    {% endif %}
-{% endblock %}
+    <div class="eam-topbar">
+        {% if eam_search_url %}
+        <form class="eam-search" method="get" action="{{ eam_search_url }}" role="search">
+            <input type="search" name="q" placeholder="Search assets..." aria-label="Search assets" autocomplete="off">
+            <button type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+        </form>
+        {% endif %}
 
-{% block nav-sidebar %}
-    <aside id="eam-sidebar" class="eam-sidebar" aria-label="Administration navigation">
-        <!-- Logo at top -->
-        <div class="eam-sidebar-header">
-            <a href="{% url 'admin:index' %}" class="eam-sidebar-logo">
-                <i class="fas fa-cogs"></i> EAM
-            </a>
-        </div>
-        
-        <!-- Go to filter -->
-        <div class="eam-sidebar-search">
-            <input type="text" placeholder="Search..." id="eam-sidebar-search" />
-            <i class="fas fa-search"></i>
-        </div>
-        
-        <!-- Collapsible accordion groups -->
-        {% include "jet/sidebar.html" %}
-        
-        <!-- Collapse menu button at bottom -->
-        <div class="eam-sidebar-footer">
-            <button type="button" id="eam-collapse-all" class="eam-collapse-btn">
-                <i class="fas fa-compress"></i> Collapse menu
-            </button>
-        </div>
-    </aside>
-    
-    <button class="eam-sidebar-backdrop" type="button" aria-label="Close navigation"></button>
+        <details class="eam-user">
+            <summary>
+                <span class="eam-avatar" aria-hidden="true">{{ user.get_username|first|upper }}</span>
+                <span class="eam-user-text">
+                    <strong>{% firstof user.get_short_name user.get_username %}</strong>
+                    <small>{% if user.is_superuser %}Super Admin{% else %}{{ user.get_role_display|default:"Staff" }}{% endif %}</small>
+                </span>
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </summary>
+            <div class="eam-user-pop">
+                {% if user.has_usable_password %}
+                <a href="{% url 'admin:password_change' %}"><i class="fas fa-key"></i> Change password</a>
+                {% endif %}
+                {% if site_url %}<a href="{{ site_url }}"><i class="fas fa-external-link-alt"></i> View site</a>{% endif %}
+                {# Django 5+ requires POST for logout; Jet's base.html provides #logout-form. #}
+                <button type="submit" form="logout-form"><i class="fas fa-sign-out-alt"></i> Log out</button>
+            </div>
+        </details>
+    </div>
+    {% endif %}
 {% endblock %}
 
 {% block extrabody %}
     {{ block.super }}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/js/all.min.js" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBDbcg+Xy9O8LbDzPdUOHK4sQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="{% static 'admin/js/custom_admin.js' %}"></script>
+    <script src="{% static 'eam/js/custom_admin.js' %}"></script>
 {% endblock %}

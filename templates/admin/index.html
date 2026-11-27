@@ -1,5 +1,10 @@
 {% extends "admin/base_site.html" %}
-{% load i18n %}
+{% load i18n static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'eam/css/dashboard.css' %}">
+{% endblock %}
 
 {% block title %}Organization dashboard | EAM{% endblock %}
 
