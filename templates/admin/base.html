@@ -6,6 +6,7 @@
   sidebar, which is why it has to be overridden as a whole file. Everything else
   (header, breadcrumbs, content, related-popup container, record navigation) is
   Jet's original markup so Jet's JavaScript keeps working.
+  Also fixed: `object-tools` moved out of `content` to match Django 5+/6 (Add button).
   Added: eam-menu-btn in the header, an early <head> script restoring the
   collapsed state, and an `extrabody` block for page scripts.
 {% endcomment %}
@@ -120,10 +121,18 @@
 
     <!-- Content -->
     <div id="content" class="{% block coltype %}colM{% endblock %}">
-        {% block pretitle %}{% endblock %}
-        {% block content_title %}{% if title %}<h1>{{ title }}</h1>{% endif %}{% endblock %}
+        {# Django 5+/6 layout: `object-tools` (the "Add ..." button) is a sibling of `content`, #}
+        {# not nested inside it as in Jet's original template. Nesting it silently dropped the #}
+        {# Add button, History link and subtitle on every changelist and change form. #}
+        <div class="titles-and-tools">
+            <div class="titles">
+                {% block pretitle %}{% endblock %}
+                {% block content_title %}{% if title %}<h1>{{ title }}</h1>{% endif %}{% endblock %}
+                {% block content_subtitle %}{% if subtitle %}<h2>{{ subtitle }}</h2>{% endif %}{% endblock %}
+            </div>
+            {% block object-tools %}{% endblock %}
+        </div>
         {% block content %}
-        {% block object-tools %}{% endblock %}
         {{ content }}
         {% endblock %}
         {% block sidebar %}{% endblock %}

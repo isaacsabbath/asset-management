@@ -195,7 +195,34 @@ body.eam-shell ol.breadcrumbs li + li::before { content: "/"; margin-right: 6px;
 body.eam-shell .breadcrumbs a { color: var(--eam-blue); }
 
 body.eam-shell #content { padding: 16px 24px 80px; }
-body.eam-shell #content > h1 { margin: 6px 0 16px; font-size: 20px; font-weight: 700; color: var(--eam-text); }
+
+/* Title row: heading on the left, object tools (Add / History / View on site) on the right. */
+body.eam-shell .titles-and-tools {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 12px 16px; margin: 6px 0 16px;
+}
+body.eam-shell .titles h1 { margin: 0; font-size: 20px; font-weight: 700; color: var(--eam-text); }
+body.eam-shell .titles h2 { margin: 2px 0 0; font-size: 13px; font-weight: 500; color: var(--eam-text-muted); }
+
+/* Jet hides .object-tools until its own JS runs; show them reliably, and as real buttons. */
+body.eam-shell .object-tools {
+    display: flex !important; flex-wrap: wrap; gap: 8px; float: none !important;
+    margin: 0 !important; padding: 0; list-style: none;
+}
+body.eam-shell .object-tools li { display: block !important; margin: 0 !important; }
+body.eam-shell .object-tools a {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 4px;
+    border: 1px solid var(--eam-border); background: var(--eam-card); color: var(--eam-blue);
+    font-size: 13px; font-weight: 600; text-decoration: none; text-transform: none; letter-spacing: 0;
+}
+body.eam-shell .object-tools a:hover { background: var(--eam-blue-soft); }
+body.eam-shell .object-tools a.addlink {
+    background: var(--eam-accent); border-color: #d99c24; color: #2a2100; font-weight: 700;
+}
+body.eam-shell .object-tools a.addlink:hover { background: #f6c460; }
+body.eam-shell .object-tools a.addlink::before {
+    content: "+"; position: static; font: inherit; font-size: 16px; line-height: 1; color: inherit;
+}
 
 /* 6 ── Change forms -------------------------------------------------------
    Two-column layout with right-aligned labels, as in the GLPI record page. */
@@ -209,6 +236,23 @@ body.eam-shell fieldset.module > h2 {
     font-size: 13px; font-weight: 700; text-transform: none;
 }
 body.eam-shell .inline-group { background: var(--eam-card); border: 1px solid var(--eam-border); border-radius: 6px; }
+
+/* autocomplete_fields: Jet initialises select2 on EVERY <select>, and Django's autocomplete widget does the
+   same for its own fields, so each autocomplete field got two identical widgets (both carry Django's theme via
+   the field's data-theme attribute) and the native <select> text showed through. Keep the first widget, hide
+   the duplicate, hide the native <select>, and give the widget a real width. */
+select.admin-autocomplete ~ .select2-container ~ .select2-container { display: none !important; }
+body.eam-shell .select2-hidden-accessible {
+    position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important;
+    padding: 0 !important; border: 0 !important; overflow: hidden !important; white-space: nowrap !important;
+    clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important;
+}
+body.eam-shell .related-widget-wrapper .select2-container--admin-autocomplete { width: 100% !important; min-width: 240px; max-width: 420px; }
+body.eam-shell .select2-container--admin-autocomplete .select2-selection--single {
+    min-height: 34px; border: 1px solid var(--eam-border); border-radius: 4px; background: #fff;
+}
+body.eam-shell .select2-container--admin-autocomplete .select2-selection__rendered { line-height: 32px; color: var(--eam-text); }
+body.eam-shell .select2-container--admin-autocomplete .select2-selection__arrow { height: 32px; }
 
 /* 7 ── Record tabs (built by eam_tabs.js) -------------------------------- */
 .eam-tabs { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px; align-items: start; }
